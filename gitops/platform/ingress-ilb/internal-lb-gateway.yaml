@@ -1,0 +1,129 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: internal-gateway-nginx-cfg
+  namespace: velocart
+data:
+  default.conf: |
+    upstream order_api_backend {
+        server order-service.velocart.svc.cluster.local:8000;
+    }
+
+    upstream storefront_ui_backend {
+        server storefront-ui.velocart.svc.cluster.local:8080;
+    }
+
+    server {
+        listen 8080;
+        server_name _;
+
+        location /api/ {
+            proxy_pass http://order_api_backend;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-VeloCart-Trace-Id $http_x_velocart_trace_id;
+        }
+
+        location = /healthz {
+            proxy_pass http://order_api_backend/healthz;
+            proxy_set_header X-VeloCart-Trace-Id $http_x_velocart_trace_id;
+        }
+
+        location = /readyz {
+            proxy_pass http://order_api_backend/readyz;
+        }
+
+        location = /metrics {
+            proxy_pass http://order_api_backend/metrics;
+        }
+
+        location / {
+            proxy_pass http://storefront_ui_backend;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+        }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-gateway-router
+  namespace: velocart
+  labels:
+    app: internal-gateway-router
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: internal-gateway-router
+  template:
+    metadata:
+      labels:
+        app: internal-gateway-router
+    spec:
+      containers:
+        - name: router
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          volumeMounts:
+            - name: nginx-cfg
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: nginx-cfg
+          configMap:
+            name: internal-gateway-nginx-cfg
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: internal-gateway-router-pdb
+  namespace: velocart
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: internal-gateway-router
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: internal-gateway-ilb
+  namespace: velocart
+  annotations:
+    oci.oraclecloud.com/load-balancer-type: "lb"
+    service.beta.kubernetes.io/oci-load-balancer-internal: "true"
+    service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
+    service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "10"
+    service.beta.kubernetes.io/oci-load-balancer-subnet1: "__OCI_PRIVATE_LB_SUBNET_OCID__"
+spec:
+  type: LoadBalancer
+  selector:
+    app: internal-gateway-router
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080

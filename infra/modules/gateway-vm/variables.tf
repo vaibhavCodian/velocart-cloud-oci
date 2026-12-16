@@ -1,0 +1,12 @@
+variable "compartment_ocid" { type = string }
+variable "availability_domain" { type = string }
+variable "name_prefix" { type = string }
+variable "dmz_subnet_id" { type = string }
+variable "shape" { type = string }
+variable "ocpus" { type = number }
+variable "memory_gbs" { type = number }
+variable "ssh_public_key" { type = string }
+variable "kong_config_raw" { type = string }
+variable "compose_raw" { type = string }
+variable "bootstrap_raw" { type = string }
+variable "freeform_tags" { type = map(string) }

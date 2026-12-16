@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeloCart | Cloud-Agnostic Event-Driven Commerce (OCI Edition)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>VeloCart <span class="badge">OCI Tenancy: vaibhavCodian</span></h1>
+        <p class="subtitle">Kong OSS DB-less DMZ &rarr; Private OKE + Argo CD &rarr; Kafka KRaft &rarr; PostgreSQL 16</p>
+      </div>
+    </div>
+    <div class="edge-telemetry">
+      <div class="pill">Gateway: <strong id="edge-gw">detecting...</strong></div>
+      <div class="pill">Serving Pod: <strong id="serving-pod">detecting...</strong></div>
+      <div class="pill">Trace ID: <strong id="trace-id">--</strong></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Orders</span>
+        <span class="kpi-value" id="stat-total">0</span>
+      </div>
+      <div class="kpi-card pending">
+        <span class="kpi-label">In Kafka Queue (PENDING)</span>
+        <span class="kpi-value" id="stat-pending">0</span>
+      </div>
+      <div class="kpi-card fulfilled">
+        <span class="kpi-label">Supply-Chain Fulfilled</span>
+        <span class="kpi-value" id="stat-fulfilled">0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Gross Order Volume</span>
+        <span class="kpi-value" id="stat-revenue">$0.00</span>
+      </div>
+    </section>
+
+    <div id="toast-banner" class="toast hidden"></div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Cloud Infrastructure Hardware Catalog</h2>
+          <p class="muted">Synchronous REST checkout into PostgreSQL 16 + asynchronous Kafka KRaft supply-chain fulfillment</p>
+        </div>
+        <button id="burst-btn" class="btn-accent" type="button">
+          Dispatch 5-Order Kafka Burst
+        </button>
+      </div>
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Live Supply-Chain Fulfillment Stream</h2>
+          <p class="muted">Auto-polling every 2.5s &mdash; Watch orders transition PENDING &rarr; FULFILLED via OKE Kafka workers</p>
+        </div>
+        <button id="refresh-btn" class="btn-secondary" type="button">Refresh Now</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>SKU</th>
+              <th>Qty</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Warehouse Node</th>
+              <th>Carrier Tracking</th>
+              <th>Checkout Pod</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

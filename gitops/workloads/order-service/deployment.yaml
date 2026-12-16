@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: velocart
+  labels:
+    app: order-service
+    tier: application
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+        tier: application
+    spec:
+      imagePullSecrets:
+        - name: ocir-registry-secret
+      containers:
+        - name: order-service
+          image: bom.ocir.io/vaibhavcodian/velocart/order-service:v1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: velocart-db-secret
+                  key: DATABASE_URL
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-broker.velocart.svc.cluster.local:9092"
+            - name: KAFKA_ORDER_TOPIC
+              value: "supplychain.orders"
+            - name: CLOUD_PROVIDER_TAG
+              value: "oci-oke-vaibhavCodian"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            initialDelaySeconds: 8
+            periodSeconds: 8
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 15

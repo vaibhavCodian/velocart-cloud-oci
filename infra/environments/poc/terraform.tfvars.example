@@ -1,0 +1,16 @@
+# Generated automatically by ./setup/02_terraform_apply.sh
+tenancy_ocid        = "ocid1.tenancy.oc1..example"
+compartment_ocid    = "ocid1.compartment.oc1..example"
+region              = "ap-mumbai-1"
+oci_auth_mode       = "SecurityToken"
+oci_config_profile  = "DEFAULT"
+name_prefix         = "velocart"
+ssh_public_key_path = "../../../setup/.oci_ssh_key.pub"
+kubernetes_version  = "v1.31.1"
+oke_node_shape      = "VM.Standard.E4.Flex"
+oke_node_ocpus      = 2
+oke_node_memory_gbs = 16
+oke_node_count      = 2
+kong_vm_shape       = "VM.Standard.E4.Flex"
+kong_vm_ocpus       = 1
+kong_vm_memory_gbs  = 4

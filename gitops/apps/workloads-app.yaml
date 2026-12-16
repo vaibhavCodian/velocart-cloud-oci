@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: velocart-workloads
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/vaibhavCodian/velocart-cloud-poc.git
+    targetRevision: HEAD
+    path: gitops/workloads
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: velocart
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

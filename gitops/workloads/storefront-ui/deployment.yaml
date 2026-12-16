@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storefront-ui
+  namespace: velocart
+  labels:
+    app: storefront-ui
+    tier: presentation
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: storefront-ui
+  template:
+    metadata:
+      labels:
+        app: storefront-ui
+        tier: presentation
+    spec:
+      imagePullSecrets:
+        - name: ocir-registry-secret
+      containers:
+        - name: storefront-ui
+          image: bom.ocir.io/vaibhavcodian/velocart/storefront-ui:v1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /ui-healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 8
+          livenessProbe:
+            httpGet:
+              path: /ui-healthz
+              port: 8080
+            initialDelaySeconds: 12
+            periodSeconds: 15

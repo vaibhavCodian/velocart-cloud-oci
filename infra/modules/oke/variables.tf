@@ -1,0 +1,14 @@
+variable "compartment_ocid" { type = string }
+variable "availability_domain" { type = string }
+variable "name_prefix" { type = string }
+variable "vcn_id" { type = string }
+variable "k8s_api_subnet_id" { type = string }
+variable "private_lb_subnet_id" { type = string }
+variable "worker_node_subnet_id" { type = string }
+variable "kubernetes_version" { type = string }
+variable "node_shape" { type = string }
+variable "node_ocpus" { type = number }
+variable "node_memory_gbs" { type = number }
+variable "node_count" { type = number }
+variable "ssh_public_key" { type = string }
+variable "freeform_tags" { type = map(string) }

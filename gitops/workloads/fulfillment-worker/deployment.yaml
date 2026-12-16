@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fulfillment-worker
+  namespace: velocart
+  labels:
+    app: fulfillment-worker
+    tier: supplychain-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: fulfillment-worker
+  template:
+    metadata:
+      labels:
+        app: fulfillment-worker
+        tier: supplychain-worker
+    spec:
+      imagePullSecrets:
+        - name: ocir-registry-secret
+      containers:
+        - name: fulfillment-worker
+          image: bom.ocir.io/vaibhavcodian/velocart/fulfillment-worker:v1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8081
+              name: probe
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: velocart-db-secret
+                  key: DATABASE_URL
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-broker.velocart.svc.cluster.local:9092"
+            - name: KAFKA_ORDER_TOPIC
+              value: "supplychain.orders"
+            - name: KAFKA_CONSUMER_GROUP
+              value: "velocart-fulfillment-cg"
+          resources:
+            requests:
+              cpu: 80m
+              memory: 128Mi
+            limits:
+              cpu: 400m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+            initialDelaySeconds: 8
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 15

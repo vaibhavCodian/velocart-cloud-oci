@@ -1,0 +1,87 @@
+_format_version: "3.0"
+_transform: true
+
+upstreams:
+  - name: velocart-oke-ilb-upstream
+    algorithm: round-robin
+    healthchecks:
+      passive:
+        healthy:
+          http_statuses: [200, 201, 204, 301, 302]
+        unhealthy:
+          http_statuses: [502, 503, 504]
+          tcp_failures: 3
+          timeouts: 3
+    targets:
+      - target: __OKE_ILB_PRIVATE_IP__:80
+        weight: 100
+
+services:
+  - name: velocart-order-api
+    host: velocart-oke-ilb-upstream
+    port: 80
+    protocol: http
+    connect_timeout: 5000
+    read_timeout: 15000
+    write_timeout: 15000
+    routes:
+      - name: order-api-routes
+        paths:
+          - /api
+          - /healthz
+          - /readyz
+          - /metrics
+        strip_path: false
+        preserve_host: false
+
+  - name: velocart-storefront-ui
+    host: velocart-oke-ilb-upstream
+    port: 80
+    protocol: http
+    connect_timeout: 5000
+    read_timeout: 15000
+    routes:
+      - name: storefront-root-route
+        paths:
+          - /
+        strip_path: false
+        preserve_host: false
+
+plugins:
+  - name: correlation-id
+    config:
+      header_name: X-VeloCart-Trace-Id
+      generator: uuid
+      echo_downstream: true
+
+  - name: rate-limiting
+    config:
+      minute: 120
+      policy: local
+      fault_tolerant: true
+      hide_client_headers: false
+
+  - name: cors
+    config:
+      origins:
+        - "*"
+      methods:
+        - GET
+        - POST
+        - OPTIONS
+      headers:
+        - Accept
+        - Content-Type
+        - Authorization
+        - X-VeloCart-Trace-Id
+      exposed_headers:
+        - X-VeloCart-Trace-Id
+        - X-RateLimit-Remaining-Minute
+      max_age: 3600
+
+  - name: response-transformer
+    config:
+      add:
+        headers:
+          - "X-Edge-Gateway:velocart-kong-oci-dmz"
+          - "X-OCI-Tenancy:vaibhavCodian"

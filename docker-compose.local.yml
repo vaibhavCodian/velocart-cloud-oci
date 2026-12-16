@@ -1,0 +1,114 @@
+# ==============================================================================
+# VeloCart Local Full-Stack Sandbox
+# Mirrors the OCI 3-Tier + Kafka KRaft + Kong DB-less + PostgreSQL 16 topology
+# ==============================================================================
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: velocart-postgres
+    environment:
+      POSTGRES_USER: velocart_app
+      POSTGRES_PASSWORD: velocart_local_pwd
+      POSTGRES_DB: velocart_db
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U velocart_app -d velocart_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  kafka:
+    image: apache/kafka:3.8.0
+    container_name: velocart-kafka
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@localhost:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_NUM_PARTITIONS: "3"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_HEAP_OPTS: "-Xmx512M -Xms512M"
+    ports:
+      - "9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 8s
+      timeout: 5s
+      retries: 12
+
+  order-service:
+    build:
+      context: ./app/order-service
+    container_name: velocart-order-service
+    environment:
+      DATABASE_URL: postgresql://velocart_app:velocart_local_pwd@postgres:5432/velocart_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_ORDER_TOPIC: supplychain.orders
+      CLOUD_PROVIDER_TAG: oci-local-compose
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8082:8000"
+
+  fulfillment-worker:
+    build:
+      context: ./app/fulfillment-worker
+    container_name: velocart-fulfillment-worker
+    environment:
+      DATABASE_URL: postgresql://velocart_app:velocart_local_pwd@postgres:5432/velocart_db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_ORDER_TOPIC: supplychain.orders
+      KAFKA_CONSUMER_GROUP: velocart-fulfillment-cg
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      order-service:
+        condition: service_started
+
+  storefront-ui:
+    build:
+      context: ./app/storefront-ui
+    container_name: velocart-storefront-ui
+    ports:
+      - "8080:8080"
+
+  kong-gateway:
+    image: kong:3.7
+    container_name: velocart-kong-gateway
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/declarative/kong.local.yml
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: 127.0.0.1:8001
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+    volumes:
+      - ./gateway/kong.local.yml:/kong/declarative/kong.local.yml:ro
+    depends_on:
+      - order-service
+      - storefront-ui
+    ports:
+      - "8000:8000"
+
+  traffic-sim:
+    build:
+      context: ./app/traffic-sim
+    container_name: velocart-traffic-sim
+    environment:
+      TARGET_BASE_URL: http://kong-gateway:8000
+      SIM_MODE: steady
+      INTERVAL_SECONDS: "6"
+    depends_on:
+      - kong-gateway
