@@ -99,10 +99,10 @@ kubectl apply -k "${REPO_ROOT}/gitops/workloads/traffic-sim"
 GIT_REMOTE_URL="$(git -C "${REPO_ROOT}" config --get remote.origin.url 2>/dev/null || true)"
 if [[ -n "${GIT_REMOTE_URL}" ]]; then
   log_info "Registering Argo CD App-of-Apps against ${GIT_REMOTE_URL}..."
-  sed "s|https://github.com/vaibhavCodian/velocart-cloud-poc.git|${GIT_REMOTE_URL}|g" \
+  sed "s|https://github.com/vaibhavCodian/velocart-cloud-oci.git|${GIT_REMOTE_URL}|g" \
     "${REPO_ROOT}/gitops/root-app.yaml" | kubectl apply -f -
   for app_file in "${REPO_ROOT}"/gitops/apps/*.yaml; do
-    sed "s|https://github.com/vaibhavCodian/velocart-cloud-poc.git|${GIT_REMOTE_URL}|g" \
+    sed "s|https://github.com/vaibhavCodian/velocart-cloud-oci.git|${GIT_REMOTE_URL}|g" \
       "${app_file}" | kubectl apply -f -
   done
 fi

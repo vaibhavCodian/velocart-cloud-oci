@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/vaibhavCodian/velocart-cloud-poc.git
+    repoURL: https://github.com/vaibhavCodian/velocart-cloud-oci.git
     targetRevision: HEAD
     path: gitops/platform
     directory:

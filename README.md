@@ -1,4 +1,4 @@
-# VeloCart (`velocart-cloud-poc`) — Oracle Cloud Infrastructure (OCI) Edition
+# VeloCart (`velocart-cloud-oci`) — Oracle Cloud Infrastructure (OCI) Edition
 
 **Velocity Cloud-Agnostic Retail Tier — Event-Driven Three-Tier Microservices Platform**
 
@@ -75,7 +75,7 @@ Because zero proprietary cloud SDKs or lock-in services are used in the applicat
 ## 3. GitOps & CI/CD Control-Plane Flow
 
 ~~~text
-  GitHub Repository (github.com/vaibhavCodian/velocart-cloud-poc)
+  GitHub Repository (github.com/vaibhavCodian/velocart-cloud-oci)
      |
      +---> Push to infra/** or gateway/**
      |        `--> GitHub Actions: infra-terraform-oci.yml
@@ -99,7 +99,7 @@ Because zero proprietary cloud SDKs or lock-in services are used in the applicat
 ## 4. Repository Structure
 
 ~~~text
-velocart-cloud-poc/
+velocart-cloud-oci/
 ├── .github/workflows/           # OCI Terraform CI, OCIR Image Build/Bump & Lint Gates
 ├── setup/                       # Beginner-friendly OCI numbered scripts (00 -> 99)
 ├── infra/                       # Modular OCI Terraform IaC (vcn, oke, gateway-vm)

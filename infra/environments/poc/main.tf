@@ -12,7 +12,7 @@ data "oci_identity_availability_domains" "ads" {
 locals {
   primary_ad = data.oci_identity_availability_domains.ads.availability_domains[0].name
   freeform_tags = {
-    Project     = "velocart-cloud-poc"
+    Project     = "velocart-cloud-oci"
     Tenancy     = "vaibhavCodian"
     ManagedBy   = "terraform"
     Assessment  = "vultr-scenario-2"

@@ -3,7 +3,7 @@
 * **Candidate:** Vaibhav Shukla (`vaibhavshukla.try@gmail.com`)
 * **Selected Scenario:** Scenario 2 — *Application Architecture and Deployment*
 * **Cloud Deployment Tenancy:** Oracle Cloud Infrastructure (`vaibhavCodian`)
-* **Git Repository:** `github.com/vaibhavCodian/velocart-cloud-poc`
+* **Git Repository:** `github.com/vaibhavCodian/velocart-cloud-oci`
 
 ---
 

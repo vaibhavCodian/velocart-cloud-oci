@@ -68,7 +68,7 @@ Welcome to the OCI automation suite tailored for account **`vaibhavCodian`** (`v
 3. Upload or paste `generate_velocart_poc.sh`, run it, and enter the folder:
    ~~~bash
    chmod +x generate_velocart_poc.sh && ./generate_velocart_poc.sh
-   cd velocart-cloud-poc
+   cd velocart-cloud-oci
    ~~~
 4. Execute Steps `01` through `07` in order!
 
