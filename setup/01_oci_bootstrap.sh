@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
+if [[ -f /etc/oci/config && ! -e "${HOME}/.oci/config" ]]; then mkdir -p "${HOME}/.oci" && ln -sf /etc/oci/config "${HOME}/.oci/config"; fi
+export OCI_CONFIG_FILE="${OCI_CLI_CONFIG_FILE:-${HOME}/.oci/config}"
 # 01_oci_bootstrap.sh - Auto-Discover OCI Tenancy, Home Region, Compartment,
 #                       SSH Keys, OCIR Repositories & OCIR Auth Token
 # ==============================================================================
@@ -98,8 +100,8 @@ fi
 
 # 6. Generate Dedicated SSH Keypair for Kong DMZ VM & OKE Worker Nodes
 if [[ ! -f "${SSH_PRIVATE_KEY_PATH}" ]]; then
-  log_info "Generating Ed25519 SSH keypair at ${SSH_PRIVATE_KEY_PATH}..."
-  ssh-keygen -t ed25519 -N "" -C "velocart-oci-${OCI_TENANCY_NAME}" -f "${SSH_PRIVATE_KEY_PATH}" >/dev/null
+  log_info "Generating RSA-4096 SSH keypair at ${SSH_PRIVATE_KEY_PATH}..."
+  ssh-keygen -t rsa -b 4096 -N "" -C "velocart-oci-${OCI_TENANCY_NAME}" -f "${SSH_PRIVATE_KEY_PATH}" >/dev/null
   chmod 600 "${SSH_PRIVATE_KEY_PATH}"
 fi
 log_ok "SSH keypair ready: ${SSH_PUBLIC_KEY_PATH}"

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
+if [[ -f /etc/oci/config && ! -e "${HOME}/.oci/config" ]]; then mkdir -p "${HOME}/.oci" && ln -sf /etc/oci/config "${HOME}/.oci/config"; fi
+export OCI_CONFIG_FILE="${OCI_CLI_CONFIG_FILE:-${HOME}/.oci/config}"
 # 00_env.sh - Shared OCI Environment Configuration & Helper Functions
 # OCI Account: vaibhavCodian | Username: vaibhavshukla.try@gmail.com
 # ==============================================================================
@@ -25,17 +27,17 @@ export KUBECONFIG="${SETUP_DIR}/kubeconfig_oke"
 # so native Docker builds run at full speed with zero exec-format mismatches!
 HOST_ARCH="$(uname -m)"
 if [[ "${HOST_ARCH}" == "aarch64" || "${HOST_ARCH}" == "arm64" ]]; then
-  DEFAULT_OKE_SHAPE="VM.Standard.A1.Flex"
-  DEFAULT_GW_SHAPE="VM.Standard.A1.Flex"
+  DEFAULT_OKE_SHAPE="VM.Standard.E5.Flex"
+  DEFAULT_GW_SHAPE="VM.Standard.E5.Flex"
 else
   DEFAULT_OKE_SHAPE="VM.Standard.E4.Flex"
   DEFAULT_GW_SHAPE="VM.Standard.E4.Flex"
 fi
 
-export OKE_NODE_SHAPE="${OKE_NODE_SHAPE:-${DEFAULT_OKE_SHAPE}}"
-export OKE_NODE_OCPUS="${OKE_NODE_OCPUS:-2}"
-export OKE_NODE_MEMORY_GBS="${OKE_NODE_MEMORY_GBS:-16}"
-export OKE_NODE_COUNT="${OKE_NODE_COUNT:-2}"
+export OKE_NODE_SHAPE="VM.Standard.E5.Flex"
+export OKE_NODE_OCPUS="2"
+export OKE_NODE_MEMORY_GBS="16"
+export OKE_NODE_COUNT="1"
 
 export KONG_VM_SHAPE="${KONG_VM_SHAPE:-${DEFAULT_GW_SHAPE}}"
 export KONG_VM_OCPUS="${KONG_VM_OCPUS:-1}"

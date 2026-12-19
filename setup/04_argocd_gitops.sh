@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
+if [[ -f /etc/oci/config && ! -e "${HOME}/.oci/config" ]]; then mkdir -p "${HOME}/.oci" && ln -sf /etc/oci/config "${HOME}/.oci/config"; fi
+export OCI_CONFIG_FILE="${OCI_CLI_CONFIG_FILE:-${HOME}/.oci/config}"
 # 04_argocd_gitops.sh - Bootstrap OKE Kubeconfig, Argo CD, OCIR & DB Secrets,
 #                       PostgreSQL 16, Kafka KRaft, Internal LB & Workloads
 # ==============================================================================

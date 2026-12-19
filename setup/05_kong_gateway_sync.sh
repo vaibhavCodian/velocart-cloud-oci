@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
+if [[ -f /etc/oci/config && ! -e "${HOME}/.oci/config" ]]; then mkdir -p "${HOME}/.oci" && ln -sf /etc/oci/config "${HOME}/.oci/config"; fi
+export OCI_CONFIG_FILE="${OCI_CLI_CONFIG_FILE:-${HOME}/.oci/config}"
 # 05_kong_gateway_sync.sh - Sync kong.yml to OCI DMZ VM, Open Host iptables,
 #                           Reload Kong OSS DB-less & Verify E2E Health
 # ==============================================================================

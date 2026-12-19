@@ -3,88 +3,804 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VeloCart | Cloud-Agnostic Event-Driven Commerce (OCI Edition)</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <title>VeloCart — Cloud Infrastructure Hardware Store</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --radius: 8px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Utility Strip */
+    .utility-bar {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 12px;
+      padding: 6px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .utility-bar span strong { color: #f8fafc; font-weight: 500; }
+
+    /* Main Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .nav-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn:hover { background: #f1f5f9; color: var(--text); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cart-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .cart-btn:hover { background: #f8fafc; }
+    .cart-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* Container */
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Storefront Hero / Filter Bar */
+    .store-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .store-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .store-header p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .search-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .input {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1); }
+
+    /* Product Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .product-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .product-visual {
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      height: 148px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 16px;
+    }
+    .sku-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #475569;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .stock-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .product-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .product-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .product-desc {
+      font-size: 13px;
+      color: var(--muted);
+      flex: 1;
+      margin-bottom: 16px;
+    }
+    .product-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .price {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .price small { font-size: 12px; font-weight: 400; color: var(--muted); }
+    .qty-select {
+      width: 64px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 13px;
+      background: var(--surface);
+    }
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .btn-secondary:hover { background: #f8fafc; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* KPI Strip & Tables */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 26px; font-weight: 700; margin-top: 4px; color: var(--text); }
+    .kpi-value.ok { color: var(--success); }
+    .kpi-value.warn { color: var(--warn); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .panel-header h2 { font-size: 15px; font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 10px 16px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f8fafc; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill.FULFILLED { background: var(--success-bg); color: var(--success); }
+    .pill.PENDING { background: var(--warn-bg); color: var(--warn); }
+
+    /* Cart Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      display: none;
+      z-index: 50;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12);
+    }
+    .drawer-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 12px;
+    }
+    .drawer-foot {
+      padding: 18px 20px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+      display: none;
+      z-index: 60;
+    }
+    .toast.show { display: block; }
+
+    /* System Status Grid */
+    .kv-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; padding: 18px; }
+    .kv-item { border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; background: #f8fafc; }
+    .kv-item .k { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .kv-item .v { font-size: 13px; font-weight: 600; margin-top: 4px; word-break: break-all; }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo-dot"></div>
-      <div>
-        <h1>VeloCart <span class="badge">OCI Tenancy: vaibhavCodian</span></h1>
-        <p class="subtitle">Kong OSS DB-less DMZ &rarr; Private OKE + Argo CD &rarr; Kafka KRaft &rarr; PostgreSQL 16</p>
+  <div class="utility-bar">
+    <span>VeloCart Enterprise Procurement &bull; Ships from Mumbai, Hyderabad &amp; Frankfurt depots</span>
+    <span>Edge: <strong id="hdr-gateway">connecting...</strong> &bull; Pod: <strong id="hdr-pod">-</strong></span>
+  </div>
+
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#" onclick="switchView('store'); return false;">
+        <span class="brand-mark">VC</span>
+        <span>VeloCart</span>
+      </a>
+      <nav>
+        <button class="nav-btn active" id="tab-store" onclick="switchView('store')">Hardware Catalog</button>
+        <button class="nav-btn" id="tab-orders" onclick="switchView('orders')">Orders &amp; Fulfillment</button>
+        <button class="nav-btn" id="tab-system" onclick="switchView('system')">System Telemetry</button>
+      </nav>
+      <div class="nav-actions">
+        <button class="cart-btn" onclick="toggleCart(true)">
+          <span>Cart</span>
+          <span class="cart-badge" id="cart-count">0</span>
+        </button>
       </div>
-    </div>
-    <div class="edge-telemetry">
-      <div class="pill">Gateway: <strong id="edge-gw">detecting...</strong></div>
-      <div class="pill">Serving Pod: <strong id="serving-pod">detecting...</strong></div>
-      <div class="pill">Trace ID: <strong id="trace-id">--</strong></div>
     </div>
   </header>
 
-  <main class="container">
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-label">Total Orders</span>
-        <span class="kpi-value" id="stat-total">0</span>
-      </div>
-      <div class="kpi-card pending">
-        <span class="kpi-label">In Kafka Queue (PENDING)</span>
-        <span class="kpi-value" id="stat-pending">0</span>
-      </div>
-      <div class="kpi-card fulfilled">
-        <span class="kpi-label">Supply-Chain Fulfilled</span>
-        <span class="kpi-value" id="stat-fulfilled">0</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Gross Order Volume</span>
-        <span class="kpi-value" id="stat-revenue">$0.00</span>
-      </div>
-    </section>
-
-    <div id="toast-banner" class="toast hidden"></div>
-
-    <section class="panel">
-      <div class="panel-header">
+  <main>
+    <!-- STOREFRONT VIEW -->
+    <section id="view-store" class="view active">
+      <div class="store-header">
         <div>
-          <h2>Cloud Infrastructure Hardware Catalog</h2>
-          <p class="muted">Synchronous REST checkout into PostgreSQL 16 + asynchronous Kafka KRaft supply-chain fulfillment</p>
+          <h1>Data Center &amp; Edge Infrastructure</h1>
+          <p>Direct enterprise fulfillment with real-time inventory reservation and carrier dispatch.</p>
         </div>
-        <button id="burst-btn" class="btn-accent" type="button">
-          Dispatch 5-Order Kafka Burst
-        </button>
+        <div class="search-box">
+          <input id="search-input" class="input" type="search" placeholder="Filter by SKU or product..." oninput="renderCatalog()" />
+        </div>
       </div>
       <div id="catalog-grid" class="catalog-grid"></div>
     </section>
 
-    <section class="panel">
-      <div class="panel-header">
+    <!-- ORDERS VIEW -->
+    <section id="view-orders" class="view">
+      <div class="store-header">
         <div>
-          <h2>Live Supply-Chain Fulfillment Stream</h2>
-          <p class="muted">Auto-polling every 2.5s &mdash; Watch orders transition PENDING &rarr; FULFILLED via OKE Kafka workers</p>
+          <h1>Orders &amp; Fulfillment</h1>
+          <p>Live order ledger synchronized with asynchronous warehouse fulfillment workers.</p>
         </div>
-        <button id="refresh-btn" class="btn-secondary" type="button">Refresh Now</button>
+        <div class="search-box">
+          <button class="btn btn-secondary" onclick="runBurstTest()">Simulate 5-Order Burst</button>
+          <button class="btn btn-primary" onclick="refreshAll()">Refresh</button>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>SKU</th>
-              <th>Qty</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Warehouse Node</th>
-              <th>Carrier Tracking</th>
-              <th>Checkout Pod</th>
-            </tr>
-          </thead>
-          <tbody id="orders-tbody"></tbody>
-        </table>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Orders</div>
+          <div class="kpi-value" id="kpi-total">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">In Queue (Pending)</div>
+          <div class="kpi-value warn" id="kpi-pending">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Fulfilled</div>
+          <div class="kpi-value ok" id="kpi-fulfilled">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Gross Order Volume</div>
+          <div class="kpi-value" id="kpi-revenue">-</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Recent Orders</h2>
+          <span style="font-size:12px;color:var(--muted);">Auto-refreshing every 3 seconds</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>SKU</th>
+                <th>Qty</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Warehouse</th>
+                <th>Tracking</th>
+                <th>Serving Pod</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYSTEM TELEMETRY VIEW -->
+    <section id="view-system" class="view">
+      <div class="store-header">
+        <div>
+          <h1>Platform &amp; Edge Telemetry</h1>
+          <p>Live multi-tier runtime metadata returned from Kong Edge Gateway and OKE microservices.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Active Request Path</h2>
+          <span class="pill FULFILLED">Healthy</span>
+        </div>
+        <div class="kv-list">
+          <div class="kv-item"><div class="k">Edge API Gateway</div><div class="v mono" id="sys-gateway">-</div></div>
+          <div class="kv-item"><div class="k">Last Trace ID</div><div class="v mono" id="sys-trace">-</div></div>
+          <div class="kv-item"><div class="k">Rate Limit Remaining</div><div class="v mono" id="sys-ratelimit">-</div></div>
+          <div class="kv-item"><div class="k">Order Service Pod</div><div class="v mono" id="sys-pod">-</div></div>
+          <div class="kv-item"><div class="k">Event Bus Topic</div><div class="v mono" id="sys-kafka">-</div></div>
+          <div class="kv-item"><div class="k">Cloud Tenancy</div><div class="v mono" id="sys-tenancy">-</div></div>
+        </div>
       </div>
     </section>
   </main>
 
-  <script src="/app.js"></script>
+  <!-- CART DRAWER -->
+  <div id="cart-backdrop" class="drawer-backdrop" onclick="if(event.target===this) toggleCart(false)">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 style="font-size:16px;font-weight:700;">Purchase Order Cart</h2>
+        <button class="btn btn-secondary" style="padding:4px 10px;" onclick="toggleCart(false)">Close</button>
+      </div>
+      <div class="drawer-body" id="cart-items"></div>
+      <div class="drawer-foot">
+        <div style="margin-bottom:12px;">
+          <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;">Procurement Email</label>
+          <input id="checkout-email" class="input" style="width:100%;" type="email" value="vaibhavshukla.try@gmail.com" />
+        </div>
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;margin-bottom:12px;">
+          <span>Total</span>
+          <span id="cart-total">$0.00</span>
+        </div>
+        <button id="checkout-btn" class="btn btn-primary" style="width:100%;padding:11px;" onclick="submitCart()">Submit Purchase Order</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let catalog = [];
+    let cart = [];
+
+    const fmtMoney = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(n || 0));
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.getElementById('tab-' + name).classList.add('active');
+    }
+
+    function toggleCart(open) {
+      document.getElementById('cart-backdrop').classList.toggle('open', open);
+      renderCart();
+    }
+
+    function hardwareSvg(sku) {
+      if (sku.includes('GPU')) {
+        return `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><rect x="6" y="10" width="84" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="16" y="18" width="20" height="20" rx="2" fill="#dbeafe" stroke="#1d4ed8"/><rect x="42" y="18" width="20" height="20" rx="2" fill="#dbeafe" stroke="#1d4ed8"/><circle cx="75" cy="28" r="7" stroke="#64748b" stroke-width="2"/><line x1="16" y1="45" x2="80" y2="45" stroke="#cbd5e1" stroke-width="2"/></svg>`;
+      }
+      if (sku.includes('NVME')) {
+        return `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><rect x="8" y="12" width="80" height="40" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="16" y="20" width="12" height="24" rx="2" fill="#e2e8f0" stroke="#64748b"/><rect x="33" y="20" width="12" height="24" rx="2" fill="#e2e8f0" stroke="#64748b"/><rect x="50" y="20" width="12" height="24" rx="2" fill="#e2e8f0" stroke="#64748b"/><rect x="67" y="20" width="12" height="24" rx="2" fill="#dbeafe" stroke="#1d4ed8"/></svg>`;
+      }
+      if (sku.includes('RTR')) {
+        return `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><rect x="6" y="18" width="84" height="28" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="18" cy="32" r="3" fill="#16a34a"/><circle cx="28" cy="32" r="3" fill="#1d4ed8"/><rect x="40" y="26" width="8" height="12" rx="1" fill="#e2e8f0" stroke="#64748b"/><rect x="52" y="26" width="8" height="12" rx="1" fill="#e2e8f0" stroke="#64748b"/><rect x="64" y="26" width="8" height="12" rx="1" fill="#e2e8f0" stroke="#64748b"/><rect x="76" y="26" width="8" height="12" rx="1" fill="#e2e8f0" stroke="#64748b"/></svg>`;
+      }
+      return `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><rect x="8" y="10" width="80" height="18" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="8" y="34" width="80" height="18" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="#16a34a"/><circle cx="18" cy="43" r="2.5" fill="#16a34a"/><line x1="28" y1="19" x2="78" y2="19" stroke="#cbd5e1" stroke-width="2"/><line x1="28" y1="43" x2="78" y2="43" stroke="#cbd5e1" stroke-width="2"/></svg>`;
+    }
+
+    function captureHeaders(res) {
+      const gw = res.headers.get('X-Edge-Gateway');
+      const tr = res.headers.get('X-VeloCart-Trace-Id');
+      const rl = res.headers.get('X-RateLimit-Remaining-Minute');
+      if (gw) {
+        document.getElementById('hdr-gateway').textContent = gw;
+        document.getElementById('sys-gateway').textContent = gw;
+      }
+      if (tr) document.getElementById('sys-trace').textContent = tr;
+      if (rl) document.getElementById('sys-ratelimit').textContent = rl + ' req/min remaining';
+    }
+
+    async function apiFetch(url, opts) {
+      const res = await fetch(url, opts);
+      captureHeaders(res);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      const filtered = catalog.filter(item =>
+        item.sku.toLowerCase().includes(q) ||
+        item.name.toLowerCase().includes(q) ||
+        (item.description || '').toLowerCase().includes(q)
+      );
+      const grid = document.getElementById('catalog-grid');
+      grid.innerHTML = filtered.map(item => `
+        <article class="product-card">
+          <div class="product-visual">
+            <span class="sku-tag">${item.sku}</span>
+            <span class="stock-tag">${item.stock_qty} in stock</span>
+            ${hardwareSvg(item.sku)}
+          </div>
+          <div class="product-body">
+            <h3 class="product-title">${item.name}</h3>
+            <p class="product-desc">${item.description || ''}</p>
+            <div class="product-price-row">
+              <div class="price">${fmtMoney(item.unit_price)} <small>/ unit</small></div>
+              <input id="qty-${item.sku}" class="qty-select" type="number" min="1" max="20" value="1" />
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-secondary" onclick="addToCart('${item.sku}')">Add to Cart</button>
+              <button class="btn btn-primary" onclick="quickOrder('${item.sku}')">Order Now</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function addToCart(sku) {
+      const item = catalog.find(c => c.sku === sku);
+      if (!item) return;
+      const qty = Math.max(1, parseInt(document.getElementById('qty-' + sku)?.value || '1', 10));
+      const existing = cart.find(c => c.sku === sku);
+      if (existing) existing.quantity += qty;
+      else cart.push({ sku: item.sku, name: item.name, unit_price: item.unit_price, quantity: qty });
+      updateCartBadge();
+      showToast(`Added ${qty}x ${item.name} to cart`);
+    }
+
+    function removeFromCart(sku) {
+      cart = cart.filter(c => c.sku !== sku);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function updateCartBadge() {
+      const count = cart.reduce((s, c) => s + c.quantity, 0);
+      document.getElementById('cart-count').textContent = count;
+    }
+
+    function renderCart() {
+      const box = document.getElementById('cart-items');
+      if (!cart.length) {
+        box.innerHTML = '<p style="color:var(--muted);font-size:14px;">Your purchase order cart is empty.</p>';
+        document.getElementById('cart-total').textContent = '$0.00';
+        return;
+      }
+      box.innerHTML = cart.map(c => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:600;font-size:14px;">${c.name}</div>
+            <div class="mono" style="color:var(--muted);">${c.sku} &times; ${c.quantity}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:600;">${fmtMoney(c.unit_price * c.quantity)}</div>
+            <button style="background:none;border:none;color:#b91c1c;font-size:12px;cursor:pointer;" onclick="removeFromCart('${c.sku}')">Remove</button>
+          </div>
+        </div>
+      `).join('');
+      const total = cart.reduce((s, c) => s + c.unit_price * c.quantity, 0);
+      document.getElementById('cart-total').textContent = fmtMoney(total);
+    }
+
+    async function placeOrder(sku, quantity) {
+      const email = document.getElementById('checkout-email').value || 'vaibhavshukla.try@gmail.com';
+      return apiFetch('/api/v1/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customer_email: email, sku, quantity })
+      });
+    }
+
+    async function quickOrder(sku) {
+      const qty = Math.max(1, parseInt(document.getElementById('qty-' + sku)?.value || '1', 10));
+      try {
+        const res = await placeOrder(sku, qty);
+        showToast(`Order ${res.order_id.slice(0, 8)} submitted (${res.status})`);
+        await refreshAll();
+      } catch (e) {
+        showToast('Order failed: ' + e.message);
+      }
+    }
+
+    async function submitCart() {
+      if (!cart.length) return;
+      const btn = document.getElementById('checkout-btn');
+      btn.disabled = true;
+      try {
+        for (const item of cart) {
+          await placeOrder(item.sku, item.quantity);
+        }
+        cart = [];
+        updateCartBadge();
+        toggleCart(false);
+        showToast('Purchase order submitted to fulfillment pipeline');
+        switchView('orders');
+        await refreshAll();
+      } catch (e) {
+        showToast('Checkout failed: ' + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function runBurstTest() {
+      if (!catalog.length) return;
+      showToast('Dispatching 5 test orders...');
+      await Promise.all(
+        Array.from({ length: 5 }, (_, i) => {
+          const item = catalog[i % catalog.length];
+          return placeOrder(item.sku, (i % 3) + 1);
+        })
+      );
+      await refreshAll();
+      showToast('5-order burst dispatched');
+    }
+
+    async function refreshAll() {
+      try {
+        const [catData, stats, orders] = await Promise.all([
+          apiFetch('/api/v1/catalog'),
+          apiFetch('/api/v1/stats'),
+          apiFetch('/api/v1/orders')
+        ]);
+        catalog = catData;
+        renderCatalog();
+
+        document.getElementById('kpi-total').textContent = stats.total_orders;
+        document.getElementById('kpi-pending').textContent = stats.pending_orders;
+        document.getElementById('kpi-fulfilled').textContent = stats.fulfilled_orders;
+        document.getElementById('kpi-revenue').textContent = fmtMoney(stats.gross_revenue);
+
+        document.getElementById('hdr-pod').textContent = stats.serving_pod || '-';
+        document.getElementById('sys-pod').textContent = stats.serving_pod || '-';
+        document.getElementById('sys-kafka').textContent = stats.kafka_topic || '-';
+        document.getElementById('sys-tenancy').textContent = stats.oci_tenancy || '-';
+
+        const tbody = document.getElementById('orders-tbody');
+        tbody.innerHTML = (orders || []).slice(0, 25).map(o => `
+          <tr>
+            <td class="mono">${(o.order_id || '').slice(0, 8)}</td>
+            <td class="mono">${o.sku}</td>
+            <td>${o.quantity}</td>
+            <td>${fmtMoney(o.total_amount)}</td>
+            <td><span class="pill ${o.status}">${o.status}</span></td>
+            <td class="mono">${o.warehouse_node || 'Assigning...'}</td>
+            <td class="mono">${o.tracking_number || '-'}</td>
+            <td class="mono" style="color:var(--muted);">${o.created_by_pod || '-'}</td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 3000);
+  </script>
 </body>
 </html>

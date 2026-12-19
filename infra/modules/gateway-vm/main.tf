@@ -43,6 +43,7 @@ locals {
 }
 
 resource "oci_core_instance" "kong_vm" {
+  fault_domain        = "FAULT-DOMAIN-1"
   compartment_id      = var.compartment_ocid
   availability_domain = var.availability_domain
   display_name        = "${var.name_prefix}-kong-edge-01"

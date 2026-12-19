@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
 # ==============================================================================
+if [[ -f /etc/oci/config && ! -e "${HOME}/.oci/config" ]]; then mkdir -p "${HOME}/.oci" && ln -sf /etc/oci/config "${HOME}/.oci/config"; fi
+export OCI_CONFIG_FILE="${OCI_CLI_CONFIG_FILE:-${HOME}/.oci/config}"
 # 02_terraform_apply.sh - Provision OCI VCN, OKE Basic Cluster & Kong DMZ VM
 # Supports BOTH OCI Cloud Shell (SecurityToken) and Local Workstation (ApiKey)
 # ==============================================================================
 set -euo pipefail
+
+# Force Terraform oracle/oci SDK to ignore Code Editor OBO env vars and use explicit ApiKey
+unset OCI_AUTH TF_VAR_config_file_profile
+export OCI_CONFIG_FILE="${HOME}/.oci/config"
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=00_env.sh
 source "${SCRIPT_DIR}/00_env.sh"
@@ -16,9 +23,9 @@ if [[ -z "${OCI_COMPARTMENT_OCID:-}" ]]; then
 fi
 
 # Detect OCI authentication mode (Cloud Shell SecurityToken vs Standard ApiKey)
-OCI_AUTH_MODE="ApiKey"
+OCI_AUTH_MODE="SecurityToken"
 OCI_CONFIG_PROFILE="${OCI_CLI_PROFILE:-DEFAULT}"
-if [[ "${OCI_CLI_AUTH:-}" == "security_token" ]]; then
+if [[ "${OCI_CLI_AUTH:-}" =~ ^(security_token|instance_obo_user)$ ]]; then
   OCI_AUTH_MODE="SecurityToken"
   log_info "Detected OCI Cloud Shell SecurityToken authentication (Profile: ${OCI_CONFIG_PROFILE})."
 else

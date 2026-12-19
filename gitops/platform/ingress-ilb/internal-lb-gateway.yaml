@@ -65,7 +65,7 @@ spec:
     spec:
       containers:
         - name: router
-          image: nginxinc/nginx-unprivileged:1.27-alpine
+          image: docker.io/nginxinc/nginx-unprivileged:1.27-alpine
           ports:
             - containerPort: 8080
               name: http
@@ -117,7 +117,7 @@ metadata:
     service.beta.kubernetes.io/oci-load-balancer-shape: "flexible"
     service.beta.kubernetes.io/oci-load-balancer-shape-flex-min: "10"
     service.beta.kubernetes.io/oci-load-balancer-shape-flex-max: "10"
-    service.beta.kubernetes.io/oci-load-balancer-subnet1: "__OCI_PRIVATE_LB_SUBNET_OCID__"
+    service.beta.kubernetes.io/oci-load-balancer-subnet1: "ocid1.subnet.oc1.ap-mumbai-1.aaaaaaaaa46iojhgkdhpmt3xucr6of2wdj4nm67msjjwcrisc4csixlpqgra"
 spec:
   type: LoadBalancer
   selector:

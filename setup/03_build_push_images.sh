@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
+if [[ -f /etc/oci/config && ! -e "${HOME}/.oci/config" ]]; then mkdir -p "${HOME}/.oci" && ln -sf /etc/oci/config "${HOME}/.oci/config"; fi
+export OCI_CONFIG_FILE="${OCI_CLI_CONFIG_FILE:-${HOME}/.oci/config}"
 # 03_build_push_images.sh - Build & Push Images to OCI Container Registry (OCIR)
 # Auto-matches linux/amd64 vs linux/arm64 to OKE_NODE_SHAPE!
 # ==============================================================================

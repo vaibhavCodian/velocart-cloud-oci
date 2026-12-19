@@ -21,7 +21,7 @@ spec:
         - name: ocir-registry-secret
       containers:
         - name: traffic-sim
-          image: bom.ocir.io/vaibhavcodian/velocart/traffic-sim:v1.0.0
+          image: bom.ocir.io/bm3qzijqeszl/velocart/traffic-sim:v1.0.0
           imagePullPolicy: Always
           env:
             - name: TARGET_BASE_URL

@@ -21,7 +21,7 @@ spec:
         - name: ocir-registry-secret
       containers:
         - name: order-service
-          image: bom.ocir.io/vaibhavcodian/velocart/order-service:v1.0.0
+          image: bom.ocir.io/bm3qzijqeszl/velocart/order-service:v1.0.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8000

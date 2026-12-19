@@ -77,7 +77,7 @@ resource "oci_containerengine_node_pool" "worker_pool" {
 
   node_source_details {
     source_type             = "IMAGE"
-    image_id                = local.selected_node_image_id
+    image_id                = "ocid1.image.oc1.ap-mumbai-1.aaaaaaaaxrcwbdqxfh2frv7uqe3pzshomkhza5rneenkkso7m3uwxaqkshpq"
     boot_volume_size_in_gbs = 50
   }
 

@@ -1,0 +1,17 @@
+
+# Local OCI bootstrap secrets
+setup/.oci_ssh_key*
+setup/velocart.env
+setup/*.env
+
+# Terraform state & OKE kubeconfig
+*.tfstate
+*.tfstate.*
+.terraform
+*/.terraform
+
+infra/environments/poc/terraform.tfvars
+setup/kubeconfig_oke
+**/.terraform/
+.terraform/
+*.bak

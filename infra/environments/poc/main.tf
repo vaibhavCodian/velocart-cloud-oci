@@ -1,8 +1,10 @@
 provider "oci" {
-  auth                = var.oci_auth_mode
-  config_file_profile = var.oci_config_profile
-  tenancy_ocid        = var.tenancy_ocid
-  region              = var.region
+  auth             = "ApiKey"
+  tenancy_ocid     = "ocid1.tenancy.oc1..aaaaaaaabdzmb2g5hnzlduwcpcn7eb6tcduoneu4wfzjjpoyl2wymieztmrq"
+  user_ocid        = "ocid1.user.oc1..aaaaaaaajehxpayhmwxvluaafbct655hh5pm3vy3mypaadxhigzlczrytm3q"
+  fingerprint      = "e8:4c:38:87:81:cb:e1:ac:e0:b8:49:67:8d:50:98:f7"
+  private_key_path = "/home/vaibhavshu/.oci/velocart_tf_api_key.pem"
+  region           = "ap-mumbai-1"
 }
 
 data "oci_identity_availability_domains" "ads" {
