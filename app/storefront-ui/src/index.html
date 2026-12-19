@@ -3,571 +3,1024 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VeloCart — Cloud Infrastructure Hardware Store</title>
+  <title>VeloCart — Enterprise Cloud Hardware Procurement</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f5f6f8;
       --surface: #ffffff;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
+      --surface-subtle: #f8fafc;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
       --accent-soft: #eff6ff;
-      --success: #15803d;
+      --accent-text: #1d4ed8;
       --success-bg: #dcfce7;
-      --warn: #b45309;
+      --success-text: #15803d;
       --warn-bg: #fef3c7;
-      --radius: 8px;
-      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --warn-text: #b45309;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.10);
+      --radius: 10px;
+      --sidebar-w: 248px;
     }
+
+    body.dark {
+      --bg: #0f1115;
+      --surface: #16191f;
+      --surface-subtle: #1c2028;
+      --border: #262b35;
+      --border-strong: #343b49;
+      --text: #f3f4f6;
+      --text-secondary: #d1d5db;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-text: #60a5fa;
+      --success-bg: rgba(34, 197, 94, 0.16);
+      --success-text: #4ade80;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-text: #fbbf24;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-    }
-
-    /* Top Utility Strip */
-    .utility-bar {
-      background: #0f172a;
-      color: #cbd5e1;
-      font-size: 12px;
-      padding: 6px 24px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      min-height: 100vh;
     }
-    .utility-bar span strong { color: #f8fafc; font-weight: 500; }
 
-    /* Main Header */
-    header {
+    /* ==================== SIDEBAR ==================== */
+    .sidebar {
+      width: var(--sidebar-w);
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .nav-wrap {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 24px;
-      height: 64px;
+      border-right: 1px solid var(--border);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+      padding: 18px 14px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      padding: 4px 8px 18px;
+      text-decoration: none;
+      color: var(--text);
       font-weight: 700;
       font-size: 18px;
-      color: var(--text);
       letter-spacing: -0.02em;
-      text-decoration: none;
     }
-    .brand-mark {
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
       background: var(--accent);
       color: #fff;
       display: grid;
       place-items: center;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
     }
-    nav {
+    .org-box {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 20px;
+      background: var(--surface-subtle);
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 10px;
     }
-    .nav-btn {
-      background: transparent;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--muted);
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+    .org-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-text);
+      flex-shrink: 0;
     }
-    .nav-btn:hover { background: #f1f5f9; color: var(--text); }
-    .nav-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .org-meta { min-width: 0; }
+    .org-label { font-size: 11px; color: var(--muted); }
+    .org-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .nav-actions {
+    .nav-section {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0 10px;
+      margin: 14px 0 8px;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 3px;
+      transition: background 0.12s, color 0.12s;
+    }
+    .nav-item:hover { background: var(--surface-subtle); color: var(--text); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+    .nav-left { display: flex; align-items: center; gap: 10px; }
+    .nav-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .nav-item.active .nav-pill {
+      background: var(--surface);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .sidebar-spacer { flex: 1; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      display: inline-block;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(16px); }
+
+    .user-card {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-subtle);
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 13px; font-weight: 600; }
+    .user-role { font-size: 11px; color: var(--muted); }
+
+    /* ==================== MAIN SHELL ==================== */
+    .shell {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 62px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .search-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-wrap .input { padding-left: 34px; background: var(--surface-subtle); }
+    .input:focus { border-color: var(--accent); background: var(--surface); }
+
+    .topbar-right {
       display: flex;
       align-items: center;
       gap: 12px;
     }
-    .cart-btn {
+    .status-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .cart-btn:hover { background: #f8fafc; }
-    .cart-badge {
-      background: var(--accent);
-      color: #fff;
+      gap: 6px;
       font-size: 12px;
-      font-weight: 600;
-      padding: 1px 7px;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
       border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
     }
 
-    /* Container */
-    main {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 28px 24px 64px;
+    .content {
+      padding: 24px 28px 48px;
+      max-width: 1320px;
+      width: 100%;
     }
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Storefront Hero / Filter Bar */
-    .store-header {
+    .page-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 24px;
+      gap: 12px;
+      margin-bottom: 20px;
     }
-    .store-header h1 {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .store-header p {
+    .page-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .breadcrumb {
+      font-size: 12.5px;
       color: var(--muted);
-      font-size: 14px;
-      margin-top: 4px;
-    }
-    .search-box {
+      margin-top: 2px;
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 6px;
     }
-    .input {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      padding: 8px 12px;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
-    }
-    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1); }
+    .breadcrumb span.current { color: var(--accent-text); font-weight: 500; }
 
-    /* Product Grid */
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 20px;
-    }
-    .product-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .product-card:hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-    }
-    .product-visual {
-      background: #f1f5f9;
-      border-bottom: 1px solid var(--border);
-      height: 148px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 16px;
-    }
-    .sku-tag {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      color: #475569;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-    .stock-tag {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--success);
-      background: var(--success-bg);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .product-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    .product-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-    .product-desc {
-      font-size: 13px;
-      color: var(--muted);
-      flex: 1;
-      margin-bottom: 16px;
-    }
-    .product-price-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #f1f5f9;
-    }
-    .price {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .price small { font-size: 12px; font-weight: 400; color: var(--muted); }
-    .qty-select {
-      width: 64px;
-      padding: 5px 8px;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      font-size: 13px;
-      background: var(--surface);
-    }
-    .card-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    /* ==================== BUTTONS ==================== */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      border-radius: 6px;
-      padding: 9px 12px;
+      gap: 7px;
+      border-radius: 8px;
+      padding: 8px 14px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
       transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
     }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
-    .btn-secondary:hover { background: #f8fafc; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+    .btn-icon {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+    }
+    .btn-icon:hover { background: var(--surface-subtle); color: var(--text); border-color: var(--border); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* KPI Strip & Tables */
+    /* ==================== KPI CARDS ==================== */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+      gap: 14px;
+      margin-bottom: 18px;
     }
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px 18px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
     }
-    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 26px; font-weight: 700; margin-top: 4px; color: var(--text); }
-    .kpi-value.ok { color: var(--success); }
-    .kpi-value.warn { color: var(--warn); }
+    .kpi-label { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-val.accent { color: var(--accent-text); }
 
-    .panel {
+    /* ==================== MAIN CARD & TABLE ==================== */
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
     }
-    .panel-header {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
+    .toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
+      margin-bottom: 14px;
     }
-    .panel-header h2 { font-size: 15px; font-weight: 600; }
-    .table-wrap { overflow-x: auto; }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px;
+      background: var(--surface);
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-tab:hover { background: var(--surface-subtle); }
+    .seg-tab.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow-x: auto;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
       text-align: left;
-      padding: 10px 16px;
-      background: #f8fafc;
+      padding: 11px 14px;
+      background: var(--surface-subtle);
       color: var(--muted);
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface-subtle); }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .order-cell { display: flex; flex-direction: column; }
+    .order-id { color: var(--accent-text); font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .order-sub { color: var(--text); font-weight: 500; font-size: 13px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .pill.FULFILLED { background: var(--success-bg); color: var(--success-text); }
+    .pill.PENDING { background: var(--warn-bg); color: var(--warn-text); }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--muted);
+    }
+    .empty-state h3 { color: var(--text); font-size: 15px; margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; max-width: 420px; margin: 0 auto 16px; }
+
+    .table-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ==================== CATALOG GRID ==================== */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .sku-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+    .sku-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .sku-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .sku-name { font-size: 15.5px; font-weight: 600; margin-bottom: 6px; }
+    .sku-desc { font-size: 13px; color: var(--muted); flex: 1; margin-bottom: 16px; }
+    .sku-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .sku-price { font-size: 19px; font-weight: 700; }
+    .qty-input {
+      width: 64px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .sku-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* ==================== TELEMETRY & INFO TOOLTIPS ==================== */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .t-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      position: relative;
+    }
+    .t-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .t-label {
+      font-size: 11.5px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      border-bottom: 1px solid var(--border);
+      color: var(--muted);
     }
-    td {
-      padding: 11px 16px;
-      border-bottom: 1px solid #f1f5f9;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    tr:hover td { background: #f8fafc; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
+    .t-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
       font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
     }
-    .pill.FULFILLED { background: var(--success-bg); color: var(--success); }
-    .pill.PENDING { background: var(--warn-bg); color: var(--warn); }
+    .info-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .info-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      font-style: italic;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+      transition: all 0.15s;
+    }
+    .info-btn:hover, .info-wrap.open .info-btn {
+      border-color: var(--accent);
+      color: var(--accent-text);
+      background: var(--accent-soft);
+    }
+    .info-pop {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 26px;
+      width: 280px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-md);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      z-index: 40;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    }
+    .info-wrap:hover .info-pop,
+    .info-wrap.open .info-pop {
+      display: block;
+    }
+    .info-pop strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 12.5px; }
 
-    /* Cart Drawer */
-    .drawer-backdrop {
+    /* ==================== MODALS & DRAWERS ==================== */
+    .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.4);
+      background: rgba(15, 23, 42, 0.45);
       display: none;
       z-index: 50;
-      justify-content: flex-end;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .drawer-backdrop.open { display: flex; }
+    .backdrop.open { display: flex; }
+    .backdrop.drawer-mode { justify-content: flex-end; padding: 0; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
     .drawer {
       width: 100%;
       max-width: 420px;
-      background: var(--surface);
       height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12);
+      box-shadow: var(--shadow-md);
     }
-    .drawer-head {
-      padding: 18px 20px;
+    .m-head {
+      padding: 16px 20px;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 20px;
+    .m-head h2 { font-size: 15.5px; font-weight: 700; }
+    .m-body { padding: 18px 20px; flex: 1; overflow-y: auto; }
+    .m-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
-    .cart-item {
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+
+    .detail-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid #f1f5f9;
       gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
     }
-    .drawer-foot {
-      padding: 18px 20px;
-      border-top: 1px solid var(--border);
-      background: #f8fafc;
-    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-k { color: var(--muted); }
+    .detail-v { font-weight: 600; text-align: right; word-break: break-all; }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 20px;
       right: 20px;
-      background: #0f172a;
+      background: #111827;
       color: #fff;
-      padding: 12px 16px;
+      padding: 10px 15px;
       border-radius: 8px;
       font-size: 13px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+      box-shadow: var(--shadow-md);
       display: none;
       z-index: 60;
     }
     .toast.show { display: block; }
 
-    /* System Status Grid */
-    .kv-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; padding: 18px; }
-    .kv-item { border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; background: #f8fafc; }
-    .kv-item .k { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
-    .kv-item .v { font-size: 13px; font-weight: 600; margin-top: 4px; word-break: break-all; }
+    @media (max-width: 900px) {
+      .sidebar { position: static; width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      body { flex-direction: column; }
+      .shell { margin-left: 0; }
+      .content { padding: 18px 16px; }
+    }
   </style>
 </head>
 <body>
-  <div class="utility-bar">
-    <span>VeloCart Enterprise Procurement &bull; Ships from Mumbai, Hyderabad &amp; Frankfurt depots</span>
-    <span>Edge: <strong id="hdr-gateway">connecting...</strong> &bull; Pod: <strong id="hdr-pod">-</strong></span>
-  </div>
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <a class="brand" href="#" onclick="switchView('orders'); return false;">
+      <span class="brand-icon">VC</span>
+      <span>VeloCart</span>
+    </a>
 
-  <header>
-    <div class="nav-wrap">
-      <a class="brand" href="#" onclick="switchView('store'); return false;">
-        <span class="brand-mark">VC</span>
-        <span>VeloCart</span>
-      </a>
-      <nav>
-        <button class="nav-btn active" id="tab-store" onclick="switchView('store')">Hardware Catalog</button>
-        <button class="nav-btn" id="tab-orders" onclick="switchView('orders')">Orders &amp; Fulfillment</button>
-        <button class="nav-btn" id="tab-system" onclick="switchView('system')">System Telemetry</button>
-      </nav>
-      <div class="nav-actions">
-        <button class="cart-btn" onclick="toggleCart(true)">
-          <span>Cart</span>
-          <span class="cart-badge" id="cart-count">0</span>
-        </button>
+    <div class="org-box">
+      <div class="org-badge">OCI</div>
+      <div class="org-meta">
+        <div class="org-label">Tenancy</div>
+        <div class="org-name">vaibhavCodian</div>
       </div>
     </div>
-  </header>
 
-  <main>
-    <!-- STOREFRONT VIEW -->
-    <section id="view-store" class="view active">
-      <div class="store-header">
-        <div>
-          <h1>Data Center &amp; Edge Infrastructure</h1>
-          <p>Direct enterprise fulfillment with real-time inventory reservation and carrier dispatch.</p>
-        </div>
-        <div class="search-box">
-          <input id="search-input" class="input" type="search" placeholder="Filter by SKU or product..." oninput="renderCatalog()" />
-        </div>
-      </div>
-      <div id="catalog-grid" class="catalog-grid"></div>
-    </section>
+    <div class="nav-section">General</div>
+    <button class="nav-item active" id="nav-orders" onclick="switchView('orders')">
+      <span class="nav-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Orders</span>
+      </span>
+      <span class="nav-pill" id="nav-orders-count">0</span>
+    </button>
 
-    <!-- ORDERS VIEW -->
-    <section id="view-orders" class="view">
-      <div class="store-header">
-        <div>
-          <h1>Orders &amp; Fulfillment</h1>
-          <p>Live order ledger synchronized with asynchronous warehouse fulfillment workers.</p>
-        </div>
-        <div class="search-box">
-          <button class="btn btn-secondary" onclick="runBurstTest()">Simulate 5-Order Burst</button>
-          <button class="btn btn-primary" onclick="refreshAll()">Refresh</button>
-        </div>
-      </div>
+    <button class="nav-item" id="nav-catalog" onclick="switchView('catalog')">
+      <span class="nav-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="1"/><rect x="2" y="14" width="20" height="7" rx="1"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
+        <span>Hardware Catalog</span>
+      </span>
+      <span class="nav-pill" id="nav-catalog-count">4</span>
+    </button>
 
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Total Orders</div>
-          <div class="kpi-value" id="kpi-total">-</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">In Queue (Pending)</div>
-          <div class="kpi-value warn" id="kpi-pending">-</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Fulfilled</div>
-          <div class="kpi-value ok" id="kpi-fulfilled">-</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Gross Order Volume</div>
-          <div class="kpi-value" id="kpi-revenue">-</div>
-        </div>
-      </div>
+    <button class="nav-item" id="nav-telemetry" onclick="switchView('telemetry')">
+      <span class="nav-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>System Telemetry</span>
+      </span>
+    </button>
 
-      <div class="panel">
-        <div class="panel-header">
-          <h2>Recent Orders</h2>
-          <span style="font-size:12px;color:var(--muted);">Auto-refreshing every 3 seconds</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>SKU</th>
-                <th>Qty</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th>Warehouse</th>
-                <th>Tracking</th>
-                <th>Serving Pod</th>
-              </tr>
-            </thead>
-            <tbody id="orders-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+    <div class="sidebar-spacer"></div>
 
-    <!-- SYSTEM TELEMETRY VIEW -->
-    <section id="view-system" class="view">
-      <div class="store-header">
-        <div>
-          <h1>Platform &amp; Edge Telemetry</h1>
-          <p>Live multi-tier runtime metadata returned from Kong Edge Gateway and OKE microservices.</p>
+    <div class="nav-section">Tools</div>
+    <div class="toggle-row">
+      <span>Dark Mode</span>
+      <label class="switch">
+        <input type="checkbox" id="dark-toggle" onchange="toggleDarkMode(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="user-card">
+      <div class="avatar">VS</div>
+      <div>
+        <div class="user-name">Vaibhav Shukla</div>
+        <div class="user-role">Cloud Admin</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN SHELL -->
+  <div class="shell">
+    <header class="topbar">
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="global-search" class="input" type="search" placeholder="Search order ID, SKU, or product..." oninput="handleSearch(this.value)" />
+      </div>
+      <div class="topbar-right">
+        <span class="status-chip"><span class="status-dot"></span><span id="hdr-gw">Kong DMZ</span></span>
+        <button class="btn btn-outline" onclick="openCart(true)">Cart (<span id="cart-count">0</span>)</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ORDERS VIEW -->
+      <section id="view-orders" class="view active">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Orders</h1>
+            <div class="breadcrumb">
+              <span>Dashboard</span> &rsaquo; <span>Orders</span> &rsaquo; <span class="current" id="orders-crumb">All Orders</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <label style="font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="auto-poll" checked onchange="toggleAutoPoll(this.checked)" />
+              Auto-refresh (5s)
+            </label>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Orders</div>
+            <div class="kpi-val" id="kpi-total">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">In Queue (Pending)</div>
+            <div class="kpi-val" id="kpi-pending">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Fulfilled via Kafka</div>
+            <div class="kpi-val" id="kpi-fulfilled">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Gross Order Volume</div>
+            <div class="kpi-val accent" id="kpi-revenue">$0.00</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-wrap" style="max-width:300px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="order-search" class="input" type="search" placeholder="Search for ID, SKU, tracking..." oninput="renderOrders()" />
+            </div>
+            <div class="toolbar-actions">
+              <button class="btn btn-outline" onclick="refreshAll()">Refresh</button>
+              <button class="btn btn-outline" onclick="exportCsv()">Export CSV</button>
+              <button class="btn btn-primary" onclick="openNewOrderModal(true)">New Order +</button>
+            </div>
+          </div>
+
+          <div class="seg-tabs">
+            <button class="seg-tab active" id="seg-ALL" onclick="setOrderFilter('ALL')">All Orders (0)</button>
+            <button class="seg-tab" id="seg-PENDING" onclick="setOrderFilter('PENDING')">Pending (0)</button>
+            <button class="seg-tab" id="seg-FULFILLED" onclick="setOrderFilter('FULFILLED')">Fulfilled (0)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Warehouse / Tracking</th>
+                  <th>Serving Pod</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-foot">
+            <span id="orders-foot-left">Showing 0 orders</span>
+            <span>Synced with PostgreSQL 16 &amp; Kafka KRaft</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATALOG VIEW -->
+      <section id="view-catalog" class="view">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Hardware Catalog</h1>
+            <div class="breadcrumb">
+              <span>Dashboard</span> &rsaquo; <span class="current">Hardware Catalog</span>
+            </div>
+          </div>
+          <button class="btn btn-outline" onclick="refreshAll()">Sync Stock</button>
+        </div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </section>
+
+      <!-- SYSTEM TELEMETRY VIEW -->
+      <section id="view-telemetry" class="view">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">System Telemetry</h1>
+            <div class="breadcrumb">
+              <span>Dashboard</span> &rsaquo; <span class="current">System Telemetry</span>
+            </div>
+          </div>
+          <button class="btn btn-outline" onclick="refreshAll()">Probe Now</button>
+        </div>
+
+        <div class="card">
+          <div class="toolbar" style="margin-bottom:16px;">
+            <div>
+              <h2 style="font-size:15px;font-weight:700;">Active Edge &amp; Cluster Request Path</h2>
+              <p style="font-size:12.5px;color:var(--muted);">Hover or click any <strong style="font-family:Georgia,serif;font-style:italic;">i</strong> icon to understand what each live metric represents.</p>
+            </div>
+            <span class="pill FULFILLED">Healthy</span>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="t-card">
+              <div class="t-head">
+                <span class="t-label">Edge API Gateway</span>
+                <span class="info-wrap">
+                  <button type="button" class="info-btn" onclick="toggleInfo(this)" aria-label="Info">i</button>
+                  <span class="info-pop"><strong>Kong OSS 3.7 (DB-less DMZ)</strong>Injected via the <code>X-Edge-Gateway</code> response header on the public DMZ VM (130.210.112.233). It terminates external HTTP traffic, enforces rate limits, and routes privately to the OCI Internal LB (10.20.2.26).</span>
+                </span>
+              </div>
+              <div class="t-value" id="sys-gateway">-</div>
+            </div>
+
+            <div class="t-card">
+              <div class="t-head">
+                <span class="t-label">Last Trace ID</span>
+                <span class="info-wrap">
+                  <button type="button" class="info-btn" onclick="toggleInfo(this)" aria-label="Info">i</button>
+                  <span class="info-pop"><strong>Distributed Correlation UUID</strong>Generated fresh on every HTTP request by Kong's <code>correlation-id</code> plugin (<code>X-VeloCart-Trace-Id</code>). It changes on each request so you can trace any single call across Kong, NGINX, and FastAPI logs.</span>
+                </span>
+              </div>
+              <div class="t-value" id="sys-trace">-</div>
+            </div>
+
+            <div class="t-card">
+              <div class="t-head">
+                <span class="t-label">Rate Limit Remaining</span>
+                <span class="info-wrap">
+                  <button type="button" class="info-btn" onclick="toggleInfo(this)" aria-label="Info">i</button>
+                  <span class="info-pop"><strong>Per-IP Edge Quota</strong>Enforced by Kong's <code>rate-limiting</code> plugin (120 req/min per client IP). Decrements on each API call and resets every minute; exceeding it returns HTTP 429 Too Many Requests.</span>
+                </span>
+              </div>
+              <div class="t-value" id="sys-ratelimit">-</div>
+            </div>
+
+            <div class="t-card">
+              <div class="t-head">
+                <span class="t-label">Order Service Pod</span>
+                <span class="info-wrap">
+                  <button type="button" class="info-btn" onclick="toggleInfo(this)" aria-label="Info">i</button>
+                  <span class="info-pop"><strong>Active OKE Replica Hostname</strong>The exact private Kubernetes pod that answered the latest <code>/api/v1/stats</code> call. Watching it alternate between replicas proves Kubernetes Service load-balancing across pods.</span>
+                </span>
+              </div>
+              <div class="t-value" id="sys-pod">-</div>
+            </div>
+
+            <div class="t-card">
+              <div class="t-head">
+                <span class="t-label">Event Bus Topic</span>
+                <span class="info-wrap">
+                  <button type="button" class="info-btn" onclick="toggleInfo(this)" aria-label="Info">i</button>
+                  <span class="info-pop"><strong>Apache Kafka 3.8 KRaft Topic</strong>3-partition topic backed by a 50Gi OCI Block Volume. <code>order-service</code> publishes <code>OrderCreated</code> events here; <code>fulfillment-worker</code> pods consume them asynchronously to mark orders FULFILLED.</span>
+                </span>
+              </div>
+              <div class="t-value" id="sys-kafka">-</div>
+            </div>
+
+            <div class="t-card">
+              <div class="t-head">
+                <span class="t-label">Cloud Tenancy</span>
+                <span class="info-wrap">
+                  <button type="button" class="info-btn" onclick="toggleInfo(this)" aria-label="Info">i</button>
+                  <span class="info-pop"><strong>OCI Private OKE Runtime</strong>Active OCI tenancy (<code>ap-mumbai-1</code>). OKE worker nodes have zero public IPs and are continuously reconciled from GitHub by Argo CD GitOps.</span>
+                </span>
+              </div>
+              <div class="t-value" id="sys-tenancy">-</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- NEW ORDER MODAL -->
+  <div id="new-order-modal" class="backdrop" onclick="if(event.target===this) openNewOrderModal(false)">
+    <div class="modal">
+      <div class="m-head">
+        <h2>Create New Order</h2>
+        <button class="btn-icon" onclick="openNewOrderModal(false)">&times;</button>
+      </div>
+      <div class="m-body">
+        <div class="field">
+          <label>Hardware SKU</label>
+          <select id="mo-sku" class="input"></select>
+        </div>
+        <div class="field">
+          <label>Quantity</label>
+          <input id="mo-qty" class="input" type="number" min="1" max="50" value="1" />
+        </div>
+        <div class="field">
+          <label>Customer Email</label>
+          <input id="mo-email" class="input" type="email" value="vaibhavshukla.try@gmail.com" />
         </div>
       </div>
-      <div class="panel">
-        <div class="panel-header">
-          <h2>Active Request Path</h2>
-          <span class="pill FULFILLED">Healthy</span>
-        </div>
-        <div class="kv-list">
-          <div class="kv-item"><div class="k">Edge API Gateway</div><div class="v mono" id="sys-gateway">-</div></div>
-          <div class="kv-item"><div class="k">Last Trace ID</div><div class="v mono" id="sys-trace">-</div></div>
-          <div class="kv-item"><div class="k">Rate Limit Remaining</div><div class="v mono" id="sys-ratelimit">-</div></div>
-          <div class="kv-item"><div class="k">Order Service Pod</div><div class="v mono" id="sys-pod">-</div></div>
-          <div class="kv-item"><div class="k">Event Bus Topic</div><div class="v mono" id="sys-kafka">-</div></div>
-          <div class="kv-item"><div class="k">Cloud Tenancy</div><div class="v mono" id="sys-tenancy">-</div></div>
-        </div>
+      <div class="m-foot">
+        <button class="btn btn-outline" onclick="openNewOrderModal(false)">Cancel</button>
+        <button id="mo-submit" class="btn btn-primary" onclick="submitNewOrderModal()">Place Order</button>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
   <!-- CART DRAWER -->
-  <div id="cart-backdrop" class="drawer-backdrop" onclick="if(event.target===this) toggleCart(false)">
+  <div id="cart-drawer" class="backdrop drawer-mode" onclick="if(event.target===this) openCart(false)">
     <div class="drawer">
-      <div class="drawer-head">
-        <h2 style="font-size:16px;font-weight:700;">Purchase Order Cart</h2>
-        <button class="btn btn-secondary" style="padding:4px 10px;" onclick="toggleCart(false)">Close</button>
+      <div class="m-head">
+        <h2>Purchase Order Cart</h2>
+        <button class="btn-icon" onclick="openCart(false)">&times;</button>
       </div>
-      <div class="drawer-body" id="cart-items"></div>
-      <div class="drawer-foot">
-        <div style="margin-bottom:12px;">
-          <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;">Procurement Email</label>
-          <input id="checkout-email" class="input" style="width:100%;" type="email" value="vaibhavshukla.try@gmail.com" />
-        </div>
-        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px;margin-bottom:12px;">
+      <div class="m-body" id="cart-items"></div>
+      <div class="m-foot" style="flex-direction:column;align-items:stretch;gap:10px;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:15px;">
           <span>Total</span>
           <span id="cart-total">$0.00</span>
         </div>
-        <button id="checkout-btn" class="btn btn-primary" style="width:100%;padding:11px;" onclick="submitCart()">Submit Purchase Order</button>
+        <button id="cart-checkout-btn" class="btn btn-primary" onclick="submitCart()">Submit Purchase Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER INSPECT DRAWER -->
+  <div id="inspect-drawer" class="backdrop drawer-mode" onclick="if(event.target===this) closeInspect()">
+    <div class="drawer">
+      <div class="m-head">
+        <h2>Order Details</h2>
+        <button class="btn-icon" onclick="closeInspect()">&times;</button>
+      </div>
+      <div class="m-body" id="inspect-body"></div>
+      <div class="m-foot">
+        <button class="btn btn-outline" onclick="closeInspect()">Close</button>
       </div>
     </div>
   </div>
@@ -576,40 +1029,64 @@
 
   <script>
     let catalog = [];
+    let orders = [];
     let cart = [];
+    let orderFilter = 'ALL';
+    let pollTimer = null;
 
     const fmtMoney = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(n || 0));
+    const fmtDate = (iso) => {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      return isNaN(d) ? iso : d.toLocaleString(undefined, { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    };
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 3200);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 3200);
     }
+
+    function toggleDarkMode(on) {
+      document.body.classList.toggle('dark', on);
+      localStorage.setItem('vc_dark', on ? '1' : '0');
+    }
+
+    function toggleInfo(btn) {
+      const wrap = btn.closest('.info-wrap');
+      const wasOpen = wrap.classList.contains('open');
+      document.querySelectorAll('.info-wrap.open').forEach(w => w.classList.remove('open'));
+      if (!wasOpen) wrap.classList.add('open');
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.info-wrap')) {
+        document.querySelectorAll('.info-wrap.open').forEach(w => w.classList.remove('open'));
+      }
+    });
 
     function switchView(name) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       document.getElementById('view-' + name).classList.add('active');
-      document.getElementById('tab-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
     }
 
-    function toggleCart(open) {
-      document.getElementById('cart-backdrop').classList.toggle('open', open);
-      renderCart();
+    function handleSearch(val) {
+      document.getElementById('order-search').value = val;
+      renderOrders();
+      renderCatalog();
     }
 
-    function hardwareSvg(sku) {
-      if (sku.includes('GPU')) {
-        return `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><rect x="6" y="10" width="84" height="44" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="16" y="18" width="20" height="20" rx="2" fill="#dbeafe" stroke="#1d4ed8"/><rect x="42" y="18" width="20" height="20" rx="2" fill="#dbeafe" stroke="#1d4ed8"/><circle cx="75" cy="28" r="7" stroke="#64748b" stroke-width="2"/><line x1="16" y1="45" x2="80" y2="45" stroke="#cbd5e1" stroke-width="2"/></svg>`;
-      }
-      if (sku.includes('NVME')) {
-        return `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><rect x="8" y="12" width="80" height="40" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="16" y="20" width="12" height="24" rx="2" fill="#e2e8f0" stroke="#64748b"/><rect x="33" y="20" width="12" height="24" rx="2" fill="#e2e8f0" stroke="#64748b"/><rect x="50" y="20" width="12" height="24" rx="2" fill="#e2e8f0" stroke="#64748b"/><rect x="67" y="20" width="12" height="24" rx="2" fill="#dbeafe" stroke="#1d4ed8"/></svg>`;
-      }
-      if (sku.includes('RTR')) {
-        return `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><rect x="6" y="18" width="84" height="28" rx="4" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="18" cy="32" r="3" fill="#16a34a"/><circle cx="28" cy="32" r="3" fill="#1d4ed8"/><rect x="40" y="26" width="8" height="12" rx="1" fill="#e2e8f0" stroke="#64748b"/><rect x="52" y="26" width="8" height="12" rx="1" fill="#e2e8f0" stroke="#64748b"/><rect x="64" y="26" width="8" height="12" rx="1" fill="#e2e8f0" stroke="#64748b"/><rect x="76" y="26" width="8" height="12" rx="1" fill="#e2e8f0" stroke="#64748b"/></svg>`;
-      }
-      return `<svg width="96" height="64" viewBox="0 0 96 64" fill="none"><rect x="8" y="10" width="80" height="18" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="2"/><rect x="8" y="34" width="80" height="18" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="#16a34a"/><circle cx="18" cy="43" r="2.5" fill="#16a34a"/><line x1="28" y1="19" x2="78" y2="19" stroke="#cbd5e1" stroke-width="2"/><line x1="28" y1="43" x2="78" y2="43" stroke="#cbd5e1" stroke-width="2"/></svg>`;
+    function setOrderFilter(status) {
+      orderFilter = status;
+      ['ALL', 'PENDING', 'FULFILLED'].forEach(s => {
+        document.getElementById('seg-' + s).classList.toggle('active', s === status);
+      });
+      const labels = { ALL: 'All Orders', PENDING: 'Pending', FULFILLED: 'Fulfilled' };
+      document.getElementById('orders-crumb').textContent = labels[status];
+      renderOrders();
     }
 
     function captureHeaders(res) {
@@ -617,11 +1094,11 @@
       const tr = res.headers.get('X-VeloCart-Trace-Id');
       const rl = res.headers.get('X-RateLimit-Remaining-Minute');
       if (gw) {
-        document.getElementById('hdr-gateway').textContent = gw;
+        document.getElementById('hdr-gw').textContent = gw;
         document.getElementById('sys-gateway').textContent = gw;
       }
       if (tr) document.getElementById('sys-trace').textContent = tr;
-      if (rl) document.getElementById('sys-ratelimit').textContent = rl + ' req/min remaining';
+      if (rl) document.getElementById('sys-ratelimit').textContent = rl + ' / 120 req/min';
     }
 
     async function apiFetch(url, opts) {
@@ -631,35 +1108,118 @@
       return res.json();
     }
 
+    function skuName(sku) {
+      const item = catalog.find(c => c.sku === sku);
+      return item ? item.name : sku;
+    }
+
+    function renderOrders() {
+      const q = (document.getElementById('order-search').value || '').toLowerCase();
+      const filtered = orders.filter(o => {
+        if (orderFilter !== 'ALL' && o.status !== orderFilter) return false;
+        if (!q) return true;
+        return (
+          (o.order_id || '').toLowerCase().includes(q) ||
+          (o.sku || '').toLowerCase().includes(q) ||
+          skuName(o.sku).toLowerCase().includes(q) ||
+          (o.customer_email || '').toLowerCase().includes(q) ||
+          (o.tracking_number || '').toLowerCase().includes(q)
+        );
+      });
+
+      const tbody = document.getElementById('orders-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9">
+              <div class="empty-state">
+                <h3>No orders found</h3>
+                <p>Automatic traffic simulation is disabled so you can track every order cleanly. Place an order to watch it flow through Kong, OKE, PostgreSQL 16, and Kafka KRaft.</p>
+                <button class="btn btn-primary" onclick="openNewOrderModal(true)">New Order +</button>
+              </div>
+            </td>
+          </tr>`;
+        document.getElementById('orders-foot-left').textContent = 'Showing 0 orders';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => `
+        <tr>
+          <td>
+            <div class="order-cell">
+              <span class="order-id">#${(o.order_id || '').slice(0, 8)}</span>
+              <span class="order-sub">${skuName(o.sku)}</span>
+            </div>
+          </td>
+          <td style="color:var(--text-secondary);">${o.customer_email || '-'}</td>
+          <td>${o.quantity}</td>
+          <td style="font-weight:600;">${fmtMoney(o.total_amount)}</td>
+          <td style="color:var(--muted);">${fmtDate(o.created_at)}</td>
+          <td><span class="pill ${o.status}">${o.status}</span></td>
+          <td class="mono">${o.warehouse_node ? `${o.warehouse_node} · ${o.tracking_number || ''}` : 'Queued in Kafka...'}</td>
+          <td class="mono" style="color:var(--muted);">${o.created_by_pod || '-'}</td>
+          <td>
+            <button class="btn-icon" title="Inspect Order" onclick="inspectOrder('${o.order_id}')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('orders-foot-left').textContent = `Showing ${filtered.length} of ${orders.length} recent orders`;
+    }
+
     function renderCatalog() {
-      const q = (document.getElementById('search-input').value || '').toLowerCase();
-      const filtered = catalog.filter(item =>
-        item.sku.toLowerCase().includes(q) ||
-        item.name.toLowerCase().includes(q) ||
-        (item.description || '').toLowerCase().includes(q)
+      const q = (document.getElementById('global-search').value || '').toLowerCase();
+      const filtered = catalog.filter(c =>
+        !q || c.sku.toLowerCase().includes(q) || c.name.toLowerCase().includes(q) || (c.description || '').toLowerCase().includes(q)
       );
-      const grid = document.getElementById('catalog-grid');
-      grid.innerHTML = filtered.map(item => `
-        <article class="product-card">
-          <div class="product-visual">
-            <span class="sku-tag">${item.sku}</span>
-            <span class="stock-tag">${item.stock_qty} in stock</span>
-            ${hardwareSvg(item.sku)}
+      document.getElementById('nav-catalog-count').textContent = catalog.length;
+      document.getElementById('catalog-grid').innerHTML = filtered.map(item => `
+        <article class="sku-card">
+          <div class="sku-top">
+            <span class="sku-code">${item.sku}</span>
+            <span class="pill FULFILLED">${item.stock_qty} in stock</span>
           </div>
-          <div class="product-body">
-            <h3 class="product-title">${item.name}</h3>
-            <p class="product-desc">${item.description || ''}</p>
-            <div class="product-price-row">
-              <div class="price">${fmtMoney(item.unit_price)} <small>/ unit</small></div>
-              <input id="qty-${item.sku}" class="qty-select" type="number" min="1" max="20" value="1" />
-            </div>
-            <div class="card-actions">
-              <button class="btn btn-secondary" onclick="addToCart('${item.sku}')">Add to Cart</button>
-              <button class="btn btn-primary" onclick="quickOrder('${item.sku}')">Order Now</button>
-            </div>
+          <h3 class="sku-name">${item.name}</h3>
+          <p class="sku-desc">${item.description || ''}</p>
+          <div class="sku-price-row">
+            <span class="sku-price">${fmtMoney(item.unit_price)}</span>
+            <input id="qty-${item.sku}" class="qty-input" type="number" min="1" max="50" value="1" />
+          </div>
+          <div class="sku-actions">
+            <button class="btn btn-outline" onclick="addToCart('${item.sku}')">Add to Cart</button>
+            <button class="btn btn-primary" onclick="quickOrder('${item.sku}')">Order Now</button>
           </div>
         </article>
       `).join('');
+
+      const sel = document.getElementById('mo-sku');
+      if (sel && catalog.length && !sel.options.length) {
+        sel.innerHTML = catalog.map(c => `<option value="${c.sku}">${c.sku} — ${c.name} (${fmtMoney(c.unit_price)})</option>`).join('');
+      }
+    }
+
+    function openNewOrderModal(open) {
+      document.getElementById('new-order-modal').classList.toggle('open', open);
+    }
+
+    async function submitNewOrderModal() {
+      const sku = document.getElementById('mo-sku').value;
+      const qty = Math.max(1, parseInt(document.getElementById('mo-qty').value || '1', 10));
+      const email = document.getElementById('mo-email').value || 'vaibhavshukla.try@gmail.com';
+      const btn = document.getElementById('mo-submit');
+      btn.disabled = true;
+      try {
+        const res = await placeOrder(sku, qty, email);
+        openNewOrderModal(false);
+        showToast(`Order #${res.order_id.slice(0, 8)} created (PENDING -> Kafka)`);
+        await refreshAll();
+      } catch (e) {
+        showToast('Failed to place order: ' + e.message);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function addToCart(sku) {
@@ -670,7 +1230,7 @@
       if (existing) existing.quantity += qty;
       else cart.push({ sku: item.sku, name: item.name, unit_price: item.unit_price, quantity: qty });
       updateCartBadge();
-      showToast(`Added ${qty}x ${item.name} to cart`);
+      showToast(`Added ${qty}x ${item.sku} to cart`);
     }
 
     function removeFromCart(sku) {
@@ -680,39 +1240,41 @@
     }
 
     function updateCartBadge() {
-      const count = cart.reduce((s, c) => s + c.quantity, 0);
-      document.getElementById('cart-count').textContent = count;
+      document.getElementById('cart-count').textContent = cart.reduce((s, c) => s + c.quantity, 0);
+    }
+
+    function openCart(open) {
+      document.getElementById('cart-drawer').classList.toggle('open', open);
+      renderCart();
     }
 
     function renderCart() {
       const box = document.getElementById('cart-items');
       if (!cart.length) {
-        box.innerHTML = '<p style="color:var(--muted);font-size:14px;">Your purchase order cart is empty.</p>';
+        box.innerHTML = '<p style="color:var(--muted);font-size:13.5px;">Your cart is empty.</p>';
         document.getElementById('cart-total').textContent = '$0.00';
         return;
       }
       box.innerHTML = cart.map(c => `
-        <div class="cart-item">
+        <div class="detail-row" style="align-items:center;">
           <div>
-            <div style="font-weight:600;font-size:14px;">${c.name}</div>
+            <div style="font-weight:600;">${c.name}</div>
             <div class="mono" style="color:var(--muted);">${c.sku} &times; ${c.quantity}</div>
           </div>
           <div style="text-align:right;">
             <div style="font-weight:600;">${fmtMoney(c.unit_price * c.quantity)}</div>
-            <button style="background:none;border:none;color:#b91c1c;font-size:12px;cursor:pointer;" onclick="removeFromCart('${c.sku}')">Remove</button>
+            <button style="background:none;border:none;color:#dc2626;font-size:12px;cursor:pointer;" onclick="removeFromCart('${c.sku}')">Remove</button>
           </div>
         </div>
       `).join('');
-      const total = cart.reduce((s, c) => s + c.unit_price * c.quantity, 0);
-      document.getElementById('cart-total').textContent = fmtMoney(total);
+      document.getElementById('cart-total').textContent = fmtMoney(cart.reduce((s, c) => s + c.unit_price * c.quantity, 0));
     }
 
-    async function placeOrder(sku, quantity) {
-      const email = document.getElementById('checkout-email').value || 'vaibhavshukla.try@gmail.com';
+    async function placeOrder(sku, quantity, email) {
       return apiFetch('/api/v1/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ customer_email: email, sku, quantity })
+        body: JSON.stringify({ customer_email: email || 'vaibhavshukla.try@gmail.com', sku, quantity })
       });
     }
 
@@ -720,7 +1282,8 @@
       const qty = Math.max(1, parseInt(document.getElementById('qty-' + sku)?.value || '1', 10));
       try {
         const res = await placeOrder(sku, qty);
-        showToast(`Order ${res.order_id.slice(0, 8)} submitted (${res.status})`);
+        showToast(`Order #${res.order_id.slice(0, 8)} submitted (${res.status})`);
+        switchView('orders');
         await refreshAll();
       } catch (e) {
         showToast('Order failed: ' + e.message);
@@ -729,7 +1292,7 @@
 
     async function submitCart() {
       if (!cart.length) return;
-      const btn = document.getElementById('checkout-btn');
+      const btn = document.getElementById('cart-checkout-btn');
       btn.disabled = true;
       try {
         for (const item of cart) {
@@ -737,9 +1300,9 @@
         }
         cart = [];
         updateCartBadge();
-        toggleCart(false);
-        showToast('Purchase order submitted to fulfillment pipeline');
+        openCart(false);
         switchView('orders');
+        showToast('Purchase order submitted to Kafka fulfillment pipeline');
         await refreshAll();
       } catch (e) {
         showToast('Checkout failed: ' + e.message);
@@ -748,59 +1311,87 @@
       }
     }
 
-    async function runBurstTest() {
-      if (!catalog.length) return;
-      showToast('Dispatching 5 test orders...');
-      await Promise.all(
-        Array.from({ length: 5 }, (_, i) => {
-          const item = catalog[i % catalog.length];
-          return placeOrder(item.sku, (i % 3) + 1);
-        })
-      );
-      await refreshAll();
-      showToast('5-order burst dispatched');
+    function inspectOrder(orderId) {
+      const o = orders.find(x => x.order_id === orderId);
+      if (!o) return;
+      document.getElementById('inspect-body').innerHTML = `
+        <div class="detail-row"><span class="detail-k">Order ID</span><span class="detail-v mono">${o.order_id}</span></div>
+        <div class="detail-row"><span class="detail-k">Status</span><span class="detail-v"><span class="pill ${o.status}">${o.status}</span></span></div>
+        <div class="detail-row"><span class="detail-k">SKU</span><span class="detail-v mono">${o.sku}</span></div>
+        <div class="detail-row"><span class="detail-k">Product</span><span class="detail-v">${skuName(o.sku)}</span></div>
+        <div class="detail-row"><span class="detail-k">Quantity</span><span class="detail-v">${o.quantity}</span></div>
+        <div class="detail-row"><span class="detail-k">Total Amount</span><span class="detail-v">${fmtMoney(o.total_amount)}</span></div>
+        <div class="detail-row"><span class="detail-k">Customer</span><span class="detail-v">${o.customer_email}</span></div>
+        <div class="detail-row"><span class="detail-k">Warehouse Node</span><span class="detail-v mono">${o.warehouse_node || 'Pending Kafka Worker'}</span></div>
+        <div class="detail-row"><span class="detail-k">Tracking ID</span><span class="detail-v mono">${o.tracking_number || '-'}</span></div>
+        <div class="detail-row"><span class="detail-k">Checkout Pod</span><span class="detail-v mono">${o.created_by_pod || '-'}</span></div>
+        <div class="detail-row"><span class="detail-k">Kong Trace ID</span><span class="detail-v mono">${o.trace_id || '-'}</span></div>
+        <div class="detail-row"><span class="detail-k">Created At</span><span class="detail-v">${fmtDate(o.created_at)}</span></div>
+      `;
+      document.getElementById('inspect-drawer').classList.add('open');
+    }
+
+    function closeInspect() {
+      document.getElementById('inspect-drawer').classList.remove('open');
+    }
+
+    function exportCsv() {
+      if (!orders.length) {
+        showToast('No orders to export yet.');
+        return;
+      }
+      const header = ['order_id', 'sku', 'quantity', 'total_amount', 'status', 'warehouse_node', 'tracking_number', 'created_by_pod', 'trace_id', 'created_at'];
+      const rows = orders.map(o => header.map(k => `"${String(o[k] ?? '').replace(/"/g, '""')}"`).join(','));
+      const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'velocart-orders.csv';
+      a.click();
     }
 
     async function refreshAll() {
       try {
-        const [catData, stats, orders] = await Promise.all([
+        const [catData, stats, orderData] = await Promise.all([
           apiFetch('/api/v1/catalog'),
           apiFetch('/api/v1/stats'),
           apiFetch('/api/v1/orders')
         ]);
-        catalog = catData;
-        renderCatalog();
+        catalog = catData || [];
+        orders = orderData || [];
 
         document.getElementById('kpi-total').textContent = stats.total_orders;
         document.getElementById('kpi-pending').textContent = stats.pending_orders;
         document.getElementById('kpi-fulfilled').textContent = stats.fulfilled_orders;
         document.getElementById('kpi-revenue').textContent = fmtMoney(stats.gross_revenue);
 
-        document.getElementById('hdr-pod').textContent = stats.serving_pod || '-';
+        document.getElementById('nav-orders-count').textContent = stats.total_orders;
+        document.getElementById('seg-ALL').textContent = `All Orders (${stats.total_orders})`;
+        document.getElementById('seg-PENDING').textContent = `Pending (${stats.pending_orders})`;
+        document.getElementById('seg-FULFILLED').textContent = `Fulfilled (${stats.fulfilled_orders})`;
+
         document.getElementById('sys-pod').textContent = stats.serving_pod || '-';
         document.getElementById('sys-kafka').textContent = stats.kafka_topic || '-';
         document.getElementById('sys-tenancy').textContent = stats.oci_tenancy || '-';
 
-        const tbody = document.getElementById('orders-tbody');
-        tbody.innerHTML = (orders || []).slice(0, 25).map(o => `
-          <tr>
-            <td class="mono">${(o.order_id || '').slice(0, 8)}</td>
-            <td class="mono">${o.sku}</td>
-            <td>${o.quantity}</td>
-            <td>${fmtMoney(o.total_amount)}</td>
-            <td><span class="pill ${o.status}">${o.status}</span></td>
-            <td class="mono">${o.warehouse_node || 'Assigning...'}</td>
-            <td class="mono">${o.tracking_number || '-'}</td>
-            <td class="mono" style="color:var(--muted);">${o.created_by_pod || '-'}</td>
-          </tr>
-        `).join('');
+        renderCatalog();
+        renderOrders();
       } catch (e) {
         console.error(e);
       }
     }
 
+    function toggleAutoPoll(enabled) {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = enabled ? setInterval(() => { if (!document.hidden) refreshAll(); }, 5000) : null;
+    }
+
+    if (localStorage.getItem('vc_dark') === '1') {
+      document.getElementById('dark-toggle').checked = true;
+      toggleDarkMode(true);
+    }
+
     refreshAll();
-    setInterval(refreshAll, 3000);
+    toggleAutoPoll(true);
   </script>
 </body>
 </html>

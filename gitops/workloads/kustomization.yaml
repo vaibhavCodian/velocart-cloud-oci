@@ -4,4 +4,3 @@ resources:
   - storefront-ui
   - order-service
   - fulfillment-worker
-  - traffic-sim
