@@ -21,7 +21,7 @@ spec:
         - name: ocir-registry-secret
       containers:
         - name: storefront-ui
-          image: bom.ocir.io/bm3qzijqeszl/velocart/storefront-ui:v1.1.1
+          image: bom.ocir.io/bm3qzijqeszl/velocart/storefront-ui:v1.0.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
